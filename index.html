@@ -1,0 +1,322 @@
+<div class="itpc-container">
+  <h1>Image to PDF Converter</h1>
+  <p class="itpc-subtitle">Transform your images into professional PDFs with advanced customization.</p>
+
+  <!-- Drag and Drop Area -->
+  <div id="itpc-dropArea">
+    <p>Drag & Drop images here or <span>browse</span></p>
+    <input type="file" id="itpc-imageInput" accept="image/*" multiple>
+  </div>
+
+  <!-- Preview Images -->
+  <div id="itpc-previewImages"></div>
+
+  <!-- Advanced Options -->
+  <div class="itpc-options">
+    <div class="itpc-option-block">
+      <label>
+        <input type="checkbox" id="itpc-compressImages"> Compress Images
+      </label>
+      <label>
+        <select id="itpc-orientation">
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </label>
+      <label>
+        <input type="checkbox" id="itpc-separatePDFs"> Generate Separate PDFs
+      </label>
+    </div>
+
+    <div class="itpc-option-block">
+      <label>
+        <input type="checkbox" id="itpc-addBorders"> Add Borders
+      </label>
+      <label>
+        <input type="number" id="itpc-borderSize" min="1" max="20" value="5" disabled> Border Size (px)
+      </label>
+      <label>
+        <input type="color" id="itpc-borderColor" value="#000000" disabled> Border Color
+      </label>
+    </div>
+
+    <div class="itpc-option-block">
+      <label>
+        <input type="checkbox" id="itpc-rotateImages"> Rotate Images
+      </label>
+      <label>
+        <input type="number" id="itpc-rotationAngle" min="-180" max="180" value="0" disabled> Rotation Angle (°)
+      </label>
+    </div>
+
+    <div class="itpc-option-block">
+      <label>
+        <input type="checkbox" id="itpc-customMargins"> Custom Margins
+      </label>
+      <label>
+        <input type="number" id="itpc-marginSize" min="0" max="50" value="10" disabled> Margin Size (px)
+      </label>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <button id="itpc-convertBtn">Convert to PDF</button>
+  <a id="itpc-downloadLink" style="display:none;">Download PDF</a>
+</div>
+
+<style>
+/* CSS Styles */
+.itpc-container {
+  background: rgba(255, 255, 255, 0.9);
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 800px;
+  width: 100%;
+  margin: 20px auto;
+}
+
+.itpc-container h1 {
+  margin-bottom: 10px;
+  color: #007bff;
+  font-size: 2.5rem;
+}
+
+.itpc-subtitle {
+  color: #555;
+  margin-bottom: 20px;
+}
+
+#itpc-dropArea {
+  border: 2px dashed #007bff;
+  border-radius: 10px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+#itpc-dropArea:hover {
+  background: rgba(230, 240, 255, 0.8);
+}
+
+#itpc-dropArea p {
+  margin: 0;
+  color: #007bff;
+  font-size: 1.1rem;
+}
+
+#itpc-dropArea span {
+  color: #00b09b;
+  font-weight: bold;
+}
+
+#itpc-imageInput {
+  display: none;
+}
+
+#itpc-previewImages {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#itpc-previewImages img {
+  max-width: 100px;
+  height: auto;
+  border-radius: 5px;
+  border: 1px solid #ddd;
+  transition: transform 0.3s ease;
+}
+
+#itpc-previewImages img:hover {
+  transform: scale(1.1);
+}
+
+.itpc-options {
+  margin: 20px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.itpc-option-block {
+  background: rgba(255, 255, 255, 0.8);
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  flex: 1;
+  min-width: 200px;
+}
+
+.itpc-option-block label {
+  display: block;
+  margin: 10px 0;
+  color: #555;
+}
+
+.itpc-option-block input[type="checkbox"] {
+  margin-right: 10px;
+}
+
+.itpc-option-block input[type="number"],
+.itpc-option-block input[type="color"],
+.itpc-option-block select {
+  width: 100%;
+  padding: 5px;
+  border-radius: 5px;
+  border: 1px solid #ddd;
+  margin-top: 5px;
+}
+
+#itpc-convertBtn {
+  background: #007bff;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.3s ease;
+}
+
+#itpc-convertBtn:hover {
+  background: #0056b3;
+}
+
+#itpc-downloadLink {
+  display: block;
+  margin-top: 20px;
+  color: #007bff;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+#itpc-downloadLink:hover {
+  text-decoration: underline;
+}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    window.jsPDF = window.jspdf.jsPDF;
+
+    document.getElementById('itpc-convertBtn').addEventListener('click', convertToPDF);
+    document.getElementById('itpc-dropArea').addEventListener('click', () => document.getElementById('itpc-imageInput').click());
+    document.getElementById('itpc-imageInput').addEventListener('change', handleFileUpload);
+
+    // Drag and Drop Functionality
+    const dropArea = document.getElementById('itpc-dropArea');
+    dropArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropArea.style.background = 'rgba(230, 240, 255, 0.8)';
+    });
+    dropArea.addEventListener('dragleave', () => {
+        dropArea.style.background = 'rgba(255, 255, 255, 0.8)';
+    });
+    dropArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropArea.style.background = 'rgba(255, 255, 255, 0.8)';
+        const files = e.dataTransfer.files;
+        handleFileUpload({ target: { files } });
+    });
+
+    // Handle File Upload
+    function handleFileUpload(event) {
+        const previewImages = document.getElementById('itpc-previewImages');
+        previewImages.innerHTML = '';
+
+        const files = event.target.files;
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                previewImages.appendChild(img);
+            };
+
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Enable/Disable Border Options
+    document.getElementById('itpc-addBorders').addEventListener('change', (e) => {
+        document.getElementById('itpc-borderSize').disabled = !e.target.checked;
+        document.getElementById('itpc-borderColor').disabled = !e.target.checked;
+    });
+
+    // Enable/Disable Rotation Options
+    document.getElementById('itpc-rotateImages').addEventListener('change', (e) => {
+        document.getElementById('itpc-rotationAngle').disabled = !e.target.checked;
+    });
+
+    // Enable/Disable Margin Options
+    document.getElementById('itpc-customMargins').addEventListener('change', (e) => {
+        document.getElementById('itpc-marginSize').disabled = !e.target.checked;
+    });
+
+    // Convert to PDF
+    function convertToPDF() {
+        const images = document.querySelectorAll('#itpc-previewImages img');
+        if (images.length === 0) {
+            alert('Please upload at least one image.');
+            return;
+        }
+
+        const compress = document.getElementById('itpc-compressImages').checked;
+        const orientation = document.getElementById('itpc-orientation').value;
+        const separatePDFs = document.getElementById('itpc-separatePDFs').checked;
+        const addBorders = document.getElementById('itpc-addBorders').checked;
+        const borderSize = document.getElementById('itpc-borderSize').value;
+        const borderColor = document.getElementById('itpc-borderColor').value;
+        const rotateImages = document.getElementById('itpc-rotateImages').checked;
+        const rotationAngle = document.getElementById('itpc-rotationAngle').value;
+        const customMargins = document.getElementById('itpc-customMargins').checked;
+        const marginSize = document.getElementById('itpc-marginSize').value;
+
+        if (separatePDFs) {
+            images.forEach((img, index) => {
+                const pdf = new jsPDF(orientation === 'landscape' ? 'l' : 'p');
+                addImageToPDF(pdf, img, addBorders, borderSize, borderColor, rotateImages, rotationAngle, customMargins, marginSize);
+                pdf.save(`image_${index + 1}.pdf`);
+            });
+        } else {
+            const pdf = new jsPDF(orientation === 'landscape' ? 'l' : 'p');
+            images.forEach((img, index) => {
+                if (index !== 0) {
+                    pdf.addPage();
+                }
+                addImageToPDF(pdf, img, addBorders, borderSize, borderColor, rotateImages, rotationAngle, customMargins, marginSize);
+            });
+            pdf.save('converted_images.pdf');
+        }
+    }
+
+    // Helper Function to Add Image to PDF
+    function addImageToPDF(pdf, img, addBorders, borderSize, borderColor, rotateImages, rotationAngle, customMargins, marginSize) {
+        const imgWidth = pdf.internal.pageSize.getWidth() - (customMargins ? marginSize * 2 : 0);
+        const imgHeight = (img.naturalHeight * imgWidth) / img.naturalWidth;
+
+        let x = customMargins ? marginSize : 0;
+        let y = customMargins ? marginSize : 0;
+
+        if (rotateImages) {
+            pdf.rotate(rotationAngle, x + imgWidth / 2, y + imgHeight / 2);
+        }
+
+        if (addBorders) {
+            pdf.setDrawColor(borderColor);
+            pdf.setLineWidth(borderSize);
+            pdf.rect(x, y, imgWidth, imgHeight);
+        }
+
+        pdf.addImage(img.src, 'JPEG', x, y, imgWidth, imgHeight);
+    }
+});
+</script>
